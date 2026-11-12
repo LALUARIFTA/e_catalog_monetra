@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monetra E-Catalog — Dashboard Katalog Elektronik</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6.5.1 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Local stylesheet (custom CSS + reduced-motion/focus utilities) -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <!-- Tailwind config (must load after cdn.tailwindcss.com) -->
+    <script src="assets/js/tailwind.config.js"></script>
+
+
+
+
+</head>
+<body class="bg-viewport-bg font-sans antialiased text-slate-800 selection:bg-lime-accent selection:text-slate-900 overflow-x-hidden min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+
+    <!-- MAIN LOCKED SHELL FRAME (LOCKED OUTSIDE UNIFORM DIMENSION) -->
+    <div id="appShell" class="w-full max-w-[1480px] h-[calc(100vh-24px)] md:h-[calc(100vh-32px)] bg-shell-bg rounded-[28px] md:rounded-[36px] border border-white/80 shadow-2xl overflow-hidden flex flex-col relative ambient-glow">
+
+        <!-- TOP NAVBAR (LOCKED HEADER) -->
+        <header id="mainHeader" class="h-20 px-6 md:px-8 flex items-center justify-between border-b border-black/[0.03] z-20 shrink-0 bg-shell-bg/80 backdrop-blur-md">
+            
+            <!-- BRAND LOGO (Monetra Style) -->
+            <div role="button" tabindex="0" class="flex items-center gap-3 cursor-pointer" onclick="switchMainTab('dashboard')">
+                <div class="w-10 h-10 rounded-2xl bg-lime-accent flex items-center justify-center shadow-glow-lime hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-clover text-obsidian text-xl"></i>
+                </div>
+                <div class="leading-none">
+                    <span class="font-extrabold text-xl tracking-tight text-slate-900 block">Monetra</span>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">E-Catalog Pro</span>
+                </div>
+            </div>
+
+            <!-- CENTER SLIDING PILL NAVIGATION BAR -->
+            <nav class="hidden md:flex items-center bg-white/70 p-1.5 rounded-full border border-black/[0.04] shadow-pill relative">
+                <!-- Dynamic Sliding Background Indicator -->
+                <div id="navPillBg" class="absolute top-1.5 bottom-1.5 bg-obsidian rounded-full nav-pill-active shadow-sm" style="left: 6px; width: 110px;"></div>
+
+                <button onclick="switchMainTab('dashboard')" id="btn-tab-dashboard" class="relative z-10 px-5 py-2 rounded-full text-xs font-bold transition-colors duration-200 text-white">
+                    Dashboard
+                </button>
+                <button onclick="switchMainTab('catalog')" id="btn-tab-catalog" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-200 text-slate-500 hover:text-slate-900">
+                    Katalog Produk
+                </button>
+                <button onclick="switchMainTab('analytics')" id="btn-tab-analytics" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-200 text-slate-500 hover:text-slate-900">
+                    Analitik & Tren
+                </button>
+                <button onclick="switchMainTab('compare')" id="btn-tab-compare" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-200 text-slate-500 hover:text-slate-900 flex items-center gap-1.5">
+                    Bandingkan
+                    <span id="compareBadgeCount" class="bg-lime-accent text-obsidian text-[10px] font-extrabold px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <button onclick="switchMainTab('specs')" id="btn-tab-specs" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-200 text-slate-500 hover:text-slate-900">
+                    Spesifikasi
+                </button>
+            </nav>
+
+            <!-- TOP RIGHT ACTIONS -->
+            <div class="flex items-center gap-3">
+                <!-- Search Button Mobile Trigger / Desktop indicator -->
+                <button onclick="openSearchFocus()" class="w-10 h-10 rounded-full bg-white border border-black/[0.05] flex items-center justify-center text-slate-600 hover:bg-slate-50 transition shadow-sm relative" aria-label="Cari katalog">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </button>
+
+                <!-- Inquiry Cart Icon -->
+                <button onclick="toggleInquiryDrawer()" class="w-10 h-10 rounded-full bg-white border border-black/[0.05] flex items-center justify-center text-slate-600 hover:bg-slate-50 transition shadow-sm relative" aria-label="Buka atau tutup keranjang inkuiri">
+                    <i class="fa-solid fa-bag-shopping text-sm"></i>
+                    <span id="inquiryBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center hidden">0</span>
+                </button>
+
+                <!-- Notification Bell -->
+                <button onclick="showToast('Notifikasi: 3 Pembaruan Stok Produk Baru Tersedia', 'info')" class="w-10 h-10 rounded-full bg-white border border-black/[0.05] flex items-center justify-center text-slate-600 hover:bg-slate-50 transition shadow-sm relative" aria-label="Notifikasi">
+                    <i class="fa-regular fa-bell text-sm"></i>
+                    <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-lime-accent ring-2 ring-white"></span>
+                </button>
+
+                <!-- Settings Icon -->
+                <button onclick="showToast('Menu Pengaturan Sistem Katalog', 'info')" class="w-10 h-10 rounded-full bg-white border border-black/[0.05] flex items-center justify-center text-slate-600 hover:bg-slate-50 transition shadow-sm" aria-label="Pengaturan">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+
+                <!-- Admin Profile Avatar -->
+                <div class="flex items-center gap-2 pl-2 border-l border-black/[0.06]">
+                    <div role="button" tabindex="0" class="w-10 h-10 rounded-full bg-lime-accent p-0.5 shadow-sm cursor-pointer hover:scale-105 transition" onclick="showToast('Profil Admin Catalog Active', 'success')">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="w-full h-full rounded-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav id="mobileNavigation" aria-label="Navigasi utama seluler" class="mobile-navigation">
+            <button data-tab="dashboard" onclick="switchMainTab('dashboard')" aria-current="page">Dashboard</button>
+            <button data-tab="catalog" onclick="switchMainTab('catalog')">Katalog</button>
+            <button data-tab="analytics" onclick="switchMainTab('analytics')">Analitik</button>
+            <button data-tab="compare" onclick="switchMainTab('compare')">Bandingkan</button>
+            <button data-tab="specs" onclick="switchMainTab('specs')">Spesifikasi</button>
+        </nav>
+        <!-- MAIN CONTENT WRAPPER (FIXED FRAME WITH FLOATING SIDEBARS & SCROLLABLE INNER MENU) -->
+        <div class="flex-1 flex overflow-hidden relative">
+
+            <!-- LEFT FLOATING DUAL-PILL SIDEBAR (LOCKED POSITION) -->
+            <aside class="hidden sm:flex flex-col justify-between py-6 px-4 z-20 shrink-0">
+                <!-- TOP 6 MENU PILL (Monetra Floating Vertical Nav) -->
+                <div class="bg-white/90 backdrop-blur-md p-2 rounded-full border border-black/[0.04] shadow-pill flex flex-col items-center gap-3">
+                    <button onclick="switchMainTab('dashboard')" id="side-dashboard" class="w-11 h-11 rounded-full bg-obsidian text-lime-accent flex items-center justify-center shadow-md transition-all duration-300 hover:scale-110" title="Dashboard Utama" aria-label="Dashboard Utama">
+                        <i class="fa-solid fa-shapes text-base"></i>
+                    </button>
+                    <button onclick="switchMainTab('catalog')" id="side-catalog" class="w-11 h-11 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-all duration-200" title="Katalog Elektronik" aria-label="Katalog Elektronik">
+                        <i class="fa-solid fa-laptop text-base"></i>
+                    </button>
+                    <button onclick="switchMainTab('analytics')" id="side-analytics" class="w-11 h-11 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-all duration-200" title="Analitik & Grafik" aria-label="Analitik & Grafik">
+                        <i class="fa-solid fa-chart-simple text-base"></i>
+                    </button>
+                    <button onclick="switchMainTab('compare')" id="side-compare" class="w-11 h-11 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-all duration-200" title="Bandingkan Perangkat" aria-label="Bandingkan Perangkat">
+                        <i class="fa-solid fa-sliders text-base"></i>
+                    </button>
+                    <button onclick="switchMainTab('specs')" id="side-specs" class="w-11 h-11 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-all duration-200" title="Spesifikasi & File Sheet" aria-label="Spesifikasi & File Sheet">
+                        <i class="fa-regular fa-folder-open text-base"></i>
+                    </button>
+                    <button onclick="openAddProductModal()" class="w-11 h-11 rounded-full text-slate-400 hover:bg-lime-accent hover:text-obsidian flex items-center justify-center transition-all duration-200" title="Tambah Produk Baru" aria-label="Tambah Produk Baru">
+                        <i class="fa-solid fa-plus text-base"></i>
+                    </button>
+                </div>
+
+                <!-- BOTTOM 3 UTILITY PILL -->
+                <div class="bg-white/90 backdrop-blur-md p-2 rounded-full border border-black/[0.04] shadow-pill flex flex-col items-center gap-3">
+                    <button onclick="showToast('Pusat Bantuan Katalog & Dokumentasi', 'info')" class="w-11 h-11 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-all" title="Bantuan" aria-label="Bantuan">
+                        <i class="fa-regular fa-circle-question text-base"></i>
+                    </button>
+                    <button onclick="showToast('Sistem Operasional Dalam Mode Terang Optimal', 'success')" class="w-11 h-11 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-all" title="Tema" aria-label="Tema">
+                        <i class="fa-regular fa-sun text-base"></i>
+                    </button>
+                    <button onclick="showToast('Sesi Katalog Anda Aman', 'info')" class="w-11 h-11 rounded-full text-slate-400 hover:bg-red-50 hover:text-red-500 flex items-center justify-center transition-all" title="Keluar" aria-label="Keluar">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-base"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CENTER MAIN SCROLLABLE CONTAINER (UNIFORM VIEWPORT FOR ALL SUB-MENUS) -->
+            <main class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scroll-smooth pr-2 sm:pr-4" id="mainScrollContainer">
+                
+                <!-- ==================== MENU 1: DASHBOARD ==================== -->
+                <div id="view-dashboard" class="tab-view-content space-y-6">
+                    
+                    <!-- TOP WELCOME BANNER & GLOBAL CATALOG SEARCH BAR -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="stagger-card" style="animation-delay: 0.05s;">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Selamat Datang, Oripio</h1>
+                            <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1">Pantau performa perangkat, stok katalog elektronik, dan tren permintaan pasar.</p>
+                        </div>
+                        
+                        <!-- Realtime Top Search Bar -->
+                        <div class="w-full lg:w-96 relative stagger-card" style="animation-delay: 0.1s;">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="dashboardSearchInput" aria-label="Cari katalog" onkeyup="handleQuickSearch(event)" placeholder="Cari iPhone 15, MacBook M3, Sony Headphones..." class="w-full bg-white border border-black/[0.06] rounded-2xl pl-11 pr-4 py-3 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent/80 focus:border-transparent transition shadow-sm">
+                        </div>
+                    </div>
+
+                    <!-- TOP BENTO ROW: SMART WALLET / SMART CATALOG & 4 STATS CARDS -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+
+                        <!-- LEFT BIG BENTO CARD: SMART CATALOG OVERVIEW (Reference Smart Wallet) -->
+                        <div class="md:col-span-5 bg-white rounded-[24px] p-6 border border-card-border shadow-bento flex flex-col justify-between relative overflow-hidden stagger-card" style="animation-delay: 0.15s;">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-xl bg-lime-light flex items-center justify-center text-obsidian font-bold">
+                                            <i class="fa-solid fa-wallet text-sm"></i>
+                                        </div>
+                                        <span class="font-bold text-slate-900 text-sm">Smart Catalog Wallet</span>
+                                    </div>
+                                    <button onclick="openAddProductModal()" class="bg-lime-accent hover:bg-lime-hover text-obsidian font-bold text-xs px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition hover:scale-105">
+                                        <span>Tambah Baru</span>
+                                        <i class="fa-solid fa-plus text-[10px]"></i>
+                                    </button>
+                                </div>
+
+                                <p class="text-slate-400 text-xs font-semibold">Total Nilai Asset Katalog</p>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <span class="text-3xl font-extrabold text-slate-900 tracking-tight" id="dashboardTotalVal">Rp 198.200.000</span>
+                                    <span class="text-xs font-bold text-slate-400 uppercase">IDR</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 font-medium mt-1">Target Pengadaan & Inventarisasi Perangkat</p>
+                            </div>
+
+                            <!-- Quick Category Filter Icons Row inside Smart Wallet (Reference Travel, Property, Education) -->
+                            <div class="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-slate-100">
+                                <button onclick="filterCatalogCategory('laptop')" class="bg-slate-50 hover:bg-lime-light/60 p-3 rounded-2xl flex flex-col items-center justify-center text-center transition group border border-slate-100">
+                                    <i class="fa-solid fa-laptop text-slate-600 group-hover:text-obsidian text-base mb-1 transition"></i>
+                                    <span class="text-[11px] font-bold text-slate-700">Laptop</span>
+                                </button>
+                                <button onclick="filterCatalogCategory('phone')" class="bg-slate-50 hover:bg-lime-light/60 p-3 rounded-2xl flex flex-col items-center justify-center text-center transition group border border-slate-100">
+                                    <i class="fa-solid fa-mobile-screen-button text-slate-600 group-hover:text-obsidian text-base mb-1 transition"></i>
+                                    <span class="text-[11px] font-bold text-slate-700">Gadget</span>
+                                </button>
+                                <button onclick="filterCatalogCategory('audio')" class="bg-slate-50 hover:bg-lime-light/60 p-3 rounded-2xl flex flex-col items-center justify-center text-center transition group border border-slate-100">
+                                    <i class="fa-solid fa-headphones text-slate-600 group-hover:text-obsidian text-base mb-1 transition"></i>
+                                    <span class="text-[11px] font-bold text-slate-700">Audio</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT 4 SMALL BENTO CARDS (Current Balance, Savings, Income, Expenses Equivalent) -->
+                        <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            
+                            <!-- Card 1: Total Unit Stok -->
+                            <div class="bg-white rounded-[24px] p-5 border border-card-border shadow-bento flex flex-col justify-between stagger-card hover:shadow-bento-hover transition" style="animation-delay: 0.2s;">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-500">Stok Inventaris</span>
+                                    </div>
+                                    <button class="text-slate-300 hover:text-slate-600" aria-label="Lihat detail statistik"><i class="fa-solid fa-ellipsis"></i></button>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-baseline justify-between">
+                                        <span class="text-2xl font-extrabold text-slate-900 tracking-tight" id="stat-total-stock">1.420 Unit</span>
+                                        <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            +4.5% <i class="fa-solid fa-arrow-trend-up text-[9px]"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Kategori Aktif -->
+                            <div class="bg-white rounded-[24px] p-5 border border-card-border shadow-bento flex flex-col justify-between stagger-card hover:shadow-bento-hover transition" style="animation-delay: 0.25s;">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-layer-group text-xs"></i>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-500">Kategori Aktif</span>
+                                    </div>
+                                    <button class="text-slate-300 hover:text-slate-600" aria-label="Lihat detail statistik"><i class="fa-solid fa-ellipsis"></i></button>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-baseline justify-between">
+                                        <span class="text-2xl font-extrabold text-slate-900 tracking-tight">18 Seri</span>
+                                        <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            +12.01% <i class="fa-solid fa-arrow-trend-up text-[9px]"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Permintaan Pasar (Income Equivalent) -->
+                            <div class="bg-white rounded-[24px] p-5 border border-card-border shadow-bento flex flex-col justify-between stagger-card hover:shadow-bento-hover transition" style="animation-delay: 0.3s;">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-chart-line text-xs"></i>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-500">Permintaan Pasar</span>
+                                    </div>
+                                    <button class="text-slate-300 hover:text-slate-600" aria-label="Lihat detail statistik"><i class="fa-solid fa-ellipsis"></i></button>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-baseline justify-between">
+                                        <span class="text-2xl font-extrabold text-slate-900 tracking-tight">Rp 28.750K</span>
+                                        <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            +7.76% <i class="fa-solid fa-arrow-trend-up text-[9px]"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Nilai Rata-rata Perangkat -->
+                            <div class="bg-white rounded-[24px] p-5 border border-card-border shadow-bento flex flex-col justify-between stagger-card hover:shadow-bento-hover transition" style="animation-delay: 0.35s;">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-tag text-xs"></i>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-500">Rata-rata Harga</span>
+                                    </div>
+                                    <button class="text-slate-300 hover:text-slate-600" aria-label="Lihat detail statistik"><i class="fa-solid fa-ellipsis"></i></button>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-baseline justify-between">
+                                        <span class="text-2xl font-extrabold text-slate-900 tracking-tight">Rp 14.500K</span>
+                                        <span class="text-[11px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            -2.12% <i class="fa-solid fa-arrow-trend-down text-[9px]"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- BOTTOM BENTO ROW: INTERACTIVE BAR CHART (Reference Cash Flow Chart) -->
+                    <div class="bg-white rounded-[28px] p-6 sm:p-7 border border-card-border shadow-bento stagger-card" style="animation-delay: 0.4s;">
+                        
+                        <!-- Chart Header -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tren Katalog & Permintaan</span>
+                                <div class="flex items-center gap-3 mt-1">
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" id="chartTotalDisplay">Rp 342.323.440</h2>
+                                </div>
+                                <!-- Chart Metric Tabs -->
+                                <div class="flex items-center gap-4 mt-3">
+                                    <button onclick="switchChartMetric('income')" id="chartMetric-income" class="text-xs font-extrabold text-slate-900 border-b-2 border-slate-900 pb-1">Populer</button>
+                                    <button onclick="switchChartMetric('expense')" id="chartMetric-expense" class="text-xs font-semibold text-slate-400 hover:text-slate-700 pb-1">Harga Rata-rata</button>
+                                    <button onclick="switchChartMetric('savings')" id="chartMetric-savings" class="text-xs font-semibold text-slate-400 hover:text-slate-700 pb-1">Stok Masuk</button>
+                                </div>
+                            </div>
+
+                            <!-- Year Selector Dropdown -->
+                            <div class="self-start sm:self-center">
+                                <select class="bg-slate-50 border border-black/[0.06] text-xs font-bold text-slate-700 rounded-full px-4 py-2 focus:outline-none cursor-pointer">
+                                    <option>Tahunan 2026</option>
+                                    <option>Tahunan 2025</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Bar Chart Display Container -->
+                        <div class="relative h-64 w-full pt-8 flex items-end justify-between gap-2 sm:gap-4 border-b border-slate-100 pb-3" id="barChartContainer">
+                            <!-- Bars will be generated dynamically by JS with hover pill tooltip -->
+                        </div>
+
+                    </div>
+
+                    <!-- RECENT CATALOG ITEMS SHORTCUT ROW -->
+                    <div class="bg-white rounded-[28px] p-6 border border-card-border shadow-bento stagger-card" style="animation-delay: 0.45s;">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-900 text-base">Unggulan Katalog Minggu Ini</h3>
+                            <button onclick="switchMainTab('catalog')" class="text-xs font-bold text-lime-dark hover:underline flex items-center gap-1">
+                                Lihat Semua Katalog <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="dashboardFeaturedGrid">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ==================== MENU 2: KATALOG PRODUK ==================== -->
+                <div id="view-catalog" class="tab-view-content space-y-6 hidden">
+                    
+                    <!-- CATALOG HEADER & FILTER TOOLBAR -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Katalog Elektronik Lengkap</h1>
+                            <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1">Jelajahi spesifikasi teknis, harga garansi resmi, dan ketersediaan stok.</p>
+                        </div>
+
+                        <!-- Controls & Sort -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="catalogSearchInput" aria-label="Cari nama atau spesifikasi" onkeyup="filterCatalog()" placeholder="Cari nama atau spesifikasi..." class="bg-white border border-black/[0.06] rounded-full pl-9 pr-4 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent shadow-sm w-48 sm:w-64">
+                            </div>
+
+                            <select id="catalogSortSelect" aria-label="Urutan katalog" onchange="filterCatalog()" class="bg-white border border-black/[0.06] text-xs font-bold text-slate-700 rounded-full px-4 py-2 focus:outline-none cursor-pointer shadow-sm">
+                                <option value="default">Urutkan: Popularitas</option>
+                                <option value="price-low">Harga: Terendah</option>
+                                <option value="price-high">Harga: Tertinggi</option>
+                                <option value="rating">Rating Tertinggi</option>
+                            </select>
+
+                            <button onclick="openAddProductModal()" class="bg-obsidian hover:bg-slate-800 text-lime-accent text-xs font-bold px-4 py-2 rounded-full shadow-sm flex items-center gap-2 transition hover:scale-105">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                <span>Tambah Katalog</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CATEGORY SUB-MENU PILLS FILTER BAR -->
+                    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none" id="categoryTabsBar">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- PRODUCT CATALOG GRID (SCROLLABLE SUB-MENU) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="catalogGrid">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                </div>
+
+                <!-- ==================== MENU 3: ANALITIK & TREN ==================== -->
+                <div id="view-analytics" class="tab-view-content space-y-6 hidden">
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Analitik Katalog & Tren Pasar</h1>
+                        <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1">Laporan distribusi harga, kategori paling diminati, dan performa stok.</p>
+                    </div>
+
+                    <!-- ANALYTICS CARDS GRID -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        
+                        <!-- Card 1: Distribusi Kategori -->
+                        <div class="bg-white rounded-[24px] p-6 border border-card-border shadow-bento space-y-4">
+                            <h3 class="font-bold text-slate-900 text-sm">Pangsa Pasar Kategori</h3>
+                            
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-700">Laptop & Workstation</span>
+                                        <span class="text-slate-900">42%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                        <div class="bg-lime-accent h-full rounded-full" style="width: 42%;"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-700">Smartphone & Tablet</span>
+                                        <span class="text-slate-900">35%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                        <div class="bg-obsidian h-full rounded-full" style="width: 35%;"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-700">Audio & Wearables</span>
+                                        <span class="text-slate-900">15%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                        <div class="bg-blue-500 h-full rounded-full" style="width: 15%;"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-700">Smart Home & Aksesoris</span>
+                                        <span class="text-slate-900">8%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                        <div class="bg-purple-500 h-full rounded-full" style="width: 8%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Top Brands Leaderboard -->
+                        <div class="bg-white rounded-[24px] p-6 border border-card-border shadow-bento space-y-4">
+                            <h3 class="font-bold text-slate-900 text-sm">Brand Paling Diminati</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">1</span>
+                                        <span class="text-xs font-bold text-slate-800">Apple Inc.</span>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-emerald-600">4.9 ★ (840 ulasan)</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">2</span>
+                                        <span class="text-xs font-bold text-slate-800">Sony Electronics</span>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-emerald-600">4.8 ★ (620 ulasan)</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">3</span>
+                                        <span class="text-xs font-bold text-slate-800">Samsung Mobile</span>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-emerald-600">4.7 ★ (510 ulasan)</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">4</span>
+                                        <span class="text-xs font-bold text-slate-800">ASUS ROG</span>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-emerald-600">4.7 ★ (390 ulasan)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Proyeksi Pengadaan -->
+                        <div class="bg-white rounded-[24px] p-6 border border-card-border shadow-bento space-y-4">
+                            <h3 class="font-bold text-slate-900 text-sm">Ketersediaan Gudang Utama</h3>
+                            
+                            <div class="bg-slate-900 rounded-2xl p-4 text-white space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-slate-400">Gudang Jakarta Central</span>
+                                    <span class="text-xs font-bold text-lime-accent">Optimal</span>
+                                </div>
+                                <div class="text-xl font-extrabold">850 / 1.000 Unit</div>
+                                <p class="text-[11px] text-slate-400">Kapasitas penyimpanan 85% terisi dengan rotasi barang cepat.</p>
+                            </div>
+
+                            <button onclick="downloadReportPDF()" class="w-full bg-lime-accent hover:bg-lime-hover text-obsidian font-bold text-xs py-3 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <span>Unduh Laporan Analitik (PDF)</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ==================== MENU 4: BANDINGKAN ==================== -->
+                <div id="view-compare" class="tab-view-content space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Komparasi Perangkat Head-to-Head</h1>
+                            <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1">Bandingkan spesifikasi teknis, daya tahan, performa, dan harga antar perangkat.</p>
+                        </div>
+                        <button onclick="clearComparison()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-full transition self-start sm:self-center">
+                            Reset Perbandingan
+                        </button>
+                    </div>
+
+                    <!-- COMPARISON MATRIX CONTAINER -->
+                    <div class="bg-white rounded-[28px] p-6 border border-card-border shadow-bento overflow-x-auto">
+                        <div class="min-w-[650px]" id="compareTableWrapper">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== MENU 5: SPESIFIKASI & RIWAYAT ==================== -->
+                <div id="view-specs" class="tab-view-content space-y-6 hidden">
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Datasheet Technical & Riwayat</h1>
+                        <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1">Unduh brosur resmi, datasheet garansi, dan log perubahan harga katalog.</p>
+                    </div>
+
+                    <!-- SPECIFICATIONS & HISTORY LOG TABLE -->
+                    <div class="bg-white rounded-[28px] p-6 border border-card-border shadow-bento">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-900 text-base">Arsip Datasheet Resmi Katalog</h3>
+                            <button onclick="downloadReportPDF()" class="text-xs font-bold text-slate-700 hover:text-obsidian flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-full">
+                                <i class="fa-solid fa-download text-xs"></i>
+                                <span>Unduh Paket Datasheet (ZIP)</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs font-medium text-slate-600">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
+                                        <th class="py-3 px-4">Nama Produk / Model</th>
+                                        <th class="py-3 px-4">Kategori</th>
+                                        <th class="py-3 px-4">No. Model SKU</th>
+                                        <th class="py-3 px-4">Garansi Resmi</th>
+                                        <th class="py-3 px-4">File Datasheet</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50" id="specsTableBody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- RIGHT BENTO PANEL (MODELED DIRECTLY AFTER MONETRA: QUICK SEND, VISA DARK CARD & STARTER PLAN) -->
+            <aside class="hidden xl:flex flex-col gap-5 w-80 p-6 z-20 shrink-0 border-l border-black/[0.03] overflow-y-auto bg-shell-bg/40">
+                
+                <!-- SECTION 1: QUICK BRAND / CATEGORY FILTER CAROUSEL (Reference "Quick send") -->
+                <div class="bg-white rounded-[24px] p-5 border border-card-border shadow-bento space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Quick Brand</h3>
+                            <p class="text-[11px] text-slate-400 font-medium">Filter produsen utama</p>
+                        </div>
+                        <button onclick="showToast('Menampilkan semua produsen brand', 'info')" class="w-7 h-7 rounded-full bg-slate-50 text-slate-400 hover:text-slate-800 flex items-center justify-center transition" aria-label="Lihat semua produsen">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Brand Avatar Row -->
+                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+                        <div role="button" tabindex="0" onclick="filterBrand('Apple')" class="flex flex-col items-center cursor-pointer group shrink-0">
+                            <div class="w-11 h-11 rounded-full bg-slate-900 text-lime-accent flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-transparent group-hover:ring-lime-accent transition">
+                                <i class="fa-brands fa-apple text-base"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600 mt-1">Apple</span>
+                        </div>
+                        <div role="button" tabindex="0" onclick="filterBrand('Sony')" class="flex flex-col items-center cursor-pointer group shrink-0">
+                            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-transparent group-hover:ring-lime-accent transition">
+                                SONY
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600 mt-1">Sony</span>
+                        </div>
+                        <div role="button" tabindex="0" onclick="filterBrand('Samsung')" class="flex flex-col items-center cursor-pointer group shrink-0">
+                            <div class="w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-transparent group-hover:ring-lime-accent transition">
+                                SAM
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600 mt-1">Samsung</span>
+                        </div>
+                        <div role="button" tabindex="0" onclick="filterBrand('ASUS')" class="flex flex-col items-center cursor-pointer group shrink-0">
+                            <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-transparent group-hover:ring-lime-accent transition">
+                                ROG
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600 mt-1">ASUS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: FEATURED FLAGSHIP METALLIC CARD (Reference Dark Green VISA Card) -->
+                <div class="dark-card-gloss rounded-[24px] p-5 text-white shadow-xl flex flex-col justify-between h-52 relative border border-white/10">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <i class="fa-solid fa-microchip text-lime-accent text-2xl"></i>
+                            <span class="text-xs font-black tracking-widest text-lime-accent/80 uppercase">FLAGSHIP PASS</span>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">Model Unggulan Monetra</p>
+                            <h4 class="text-base font-extrabold text-white tracking-wide mt-0.5">MacBook Pro M3 Max</h4>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-3 font-mono">
+                            <span>SERIAL: 3892 **** 7835</span>
+                            <span class="text-lime-accent font-bold">GARANSI 2TH</span>
+                        </div>
+
+                        <!-- 2 Action Buttons (Reference Deposit & Transfer buttons) -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="openProductDetailModal(1)" class="bg-lime-accent hover:bg-lime-hover text-obsidian font-extrabold text-xs py-2 rounded-xl transition text-center shadow-sm">
+                                Pesan
+                            </button>
+                            <button onclick="openProductDetailModal(1)" class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs py-2 rounded-xl transition text-center backdrop-blur-sm">
+                                Detail Spec
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: QUICK ACTIONS 3-COLUMN TILES (Reference Quick Action: Received, Request, More) -->
+                <div class="bg-white rounded-[24px] p-4 border border-card-border shadow-bento">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Quick Action</span>
+                    
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="showToast('Katalog Disimpan ke Bookmark Admin', 'success')" class="bg-slate-50 hover:bg-slate-100 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+                            <i class="fa-regular fa-bookmark text-slate-700 text-sm mb-1"></i>
+                            <span class="text-[10px] font-bold text-slate-700">Simpan</span>
+                        </button>
+                        <button onclick="switchMainTab('compare')" class="bg-slate-50 hover:bg-slate-100 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+                            <i class="fa-solid fa-code-compare text-slate-700 text-sm mb-1"></i>
+                            <span class="text-[10px] font-bold text-slate-700">Bandingkan</span>
+                        </button>
+                        <button onclick="copyCatalogLink()" class="bg-slate-50 hover:bg-slate-100 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+                            <i class="fa-solid fa-share-nodes text-slate-700 text-sm mb-1"></i>
+                            <span class="text-[10px] font-bold text-slate-700">Bagikan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CATALOG PRO BANNER (Reference "Starter Plan" Upgrade Banner) -->
+                <div class="bg-white rounded-[24px] p-5 border border-card-border shadow-bento space-y-3">
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-sm">Monetra B2B Catalog</h4>
+                        <p class="text-[11px] text-slate-400 font-medium mt-0.5">Dapatkan penawaran harga pengadaan korporasi & garansi khusus.</p>
+                    </div>
+
+                    <button onclick="downloadReportPDF()" class="w-full bg-lime-accent hover:bg-lime-hover text-obsidian font-extrabold text-xs py-3 rounded-2xl shadow-glow-lime transition text-center hover:scale-[1.02]">
+                        Unduh PDF Katalog B2B
+                    </button>
+                </div>
+
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- ==================== MODALS & DRAWERS ==================== -->
+
+    <!-- 1. PRODUCT DETAIL MODAL DRAWER (Scrollable Sub-menu Modal) -->
+    <div id="productDetailModal" role="dialog" aria-modal="true" aria-label="Detail produk" inert class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-[32px] w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl border border-white flex flex-col transform scale-95 transition-transform duration-300" id="productDetailModalContent">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div class="flex items-center gap-3">
+                    <span id="modalProductBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-lime-light text-obsidian">Laptop</span>
+                    <span id="modalProductStock" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Stok Tersedia</span>
+                </div>
+                <button onclick="closeProductDetailModal()" class="w-8 h-8 rounded-full bg-slate-200/60 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition" aria-label="Tutup detail produk">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Scrollable Content -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="w-full md:w-1/2 bg-slate-50 rounded-2xl p-4 flex items-center justify-center border border-slate-100">
+                        <img id="modalProductImg" src="" alt="Product" class="max-h-56 object-contain">
+                    </div>
+                    <div class="w-full md:w-1/2 flex flex-col justify-between">
+                        <div>
+                            <span id="modalProductBrand" class="text-xs font-bold text-slate-400 uppercase tracking-wider">APPLE INC.</span>
+                            <h2 id="modalProductTitle" class="text-xl font-extrabold text-slate-900 mt-1">MacBook Pro M3 Max</h2>
+                            <div class="flex items-center gap-2 mt-2">
+                                <div class="flex text-amber-400 text-xs">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
+                                <span id="modalProductRating" class="text-xs font-bold text-slate-600">4.9 (120 Ulasan)</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <p class="text-xs text-slate-400 font-medium">Harga Resmi Katalog</p>
+                            <div class="text-2xl font-extrabold text-slate-900" id="modalProductPrice">Rp 34.999.000</div>
+                        </div>
+
+                        <div class="flex gap-2 mt-4">
+                            <button id="modalBtnAddToCart" class="flex-1 bg-lime-accent hover:bg-lime-hover text-obsidian font-extrabold text-xs py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <span>Tambah ke Inkuiri</span>
+                            </button>
+                            <button id="modalBtnCompare" aria-label="Bandingkan produk" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-4 rounded-xl transition">
+                                <i class="fa-solid fa-code-compare"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TABS INSIDE MODAL -->
+                <div class="border-t border-slate-100 pt-4">
+                    <div class="flex border-b border-slate-100 gap-4 mb-3">
+                        <button class="text-xs font-extrabold text-slate-900 border-b-2 border-slate-900 pb-2">Spesifikasi Lengkap</button>
+                        <button class="text-xs font-semibold text-slate-400 pb-2">Simulasi Cicilan 0%</button>
+                    </div>
+                    <div id="modalProductSpecsList" class="grid grid-cols-2 gap-3 text-xs">
+                        <!-- Rendered Specs -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ADD NEW PRODUCT MODAL -->
+    <div id="addProductModal" role="dialog" aria-modal="true" aria-label="Tambah produk ke katalog" inert class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-[32px] w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 shadow-2xl border border-white space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-slate-900 text-lg">Tambah Produk Ke Katalog</h3>
+                <button onclick="closeAddProductModal()" class="text-slate-400 hover:text-slate-600" aria-label="Tutup formulir produk"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form id="addProductForm" onsubmit="handleFormAddProduct(event)" class="space-y-3">
+                <div>
+                    <label for="newTitle" class="block text-xs font-bold text-slate-700 mb-1">Nama Perangkat Elektronik</label>
+                    <input type="text" required id="newTitle" placeholder="Contoh: iPad Pro M4 OLED" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="newBrand" class="block text-xs font-bold text-slate-700 mb-1">Brand / Produsen</label>
+                    <input type="text" required id="newBrand" placeholder="Apple" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent">
+                    </div>
+                    <div>
+                        <label for="newCategory" class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                    <select id="newCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent">
+                            <option value="laptop">Laptop & Workstation</option>
+                            <option value="phone">Smartphone & Tablet</option>
+                            <option value="audio">Audio & Wearables</option>
+                            <option value="smarthome">Smart Home</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="newPrice" class="block text-xs font-bold text-slate-700 mb-1">Harga (Rp)</label>
+                    <input type="number" required id="newPrice" min="0" step="1" placeholder="18500000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent">
+                    </div>
+                    <div>
+                        <label for="newStock" class="block text-xs font-bold text-slate-700 mb-1">Stok Awal</label>
+                    <input type="number" required id="newStock" min="0" step="1" placeholder="25" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent">
+                    </div>
+                </div>
+                <div>
+                    <label for="newImage" class="block text-xs font-bold text-slate-700 mb-1">URL Gambar (Opsional)</label>
+                    <input type="url" id="newImage" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lime-accent">
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeAddProductModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl" aria-label="Tutup formulir produk">Batal</button>
+                    <button type="submit" class="flex-1 bg-lime-accent hover:bg-lime-hover text-obsidian font-extrabold text-xs py-2.5 rounded-xl shadow-sm">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. INQUIRY CART DRAWER (SLIDE-OVER DRAWER) -->
+    <div id="inquiryDrawer" role="dialog" aria-modal="true" aria-label="Keranjang inkuiri katalog" inert class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-300" id="inquiryDrawerContent">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-bag-shopping text-lime-dark text-lg"></i>
+                        <h3 class="font-extrabold text-slate-900 text-lg">Keranjang Inkuiri Katalog</h3>
+                    </div>
+                    <button onclick="toggleInquiryDrawer()" class="text-slate-400 hover:text-slate-600" aria-label="Buka atau tutup keranjang inkuiri"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+
+                <div class="mt-4 space-y-3 overflow-y-auto max-h-[60vh] pr-1" id="inquiryList">
+                    <!-- Items rendered dynamically -->
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div class="flex justify-between text-sm font-bold">
+                    <span class="text-slate-500">Total Estimasi Katalog:</span>
+                    <span class="text-slate-900 font-extrabold" id="inquiryTotalPrice">Rp 0</span>
+                </div>
+                <button onclick="submitInquiryWhatsApp()" class="w-full bg-lime-accent hover:bg-lime-hover text-obsidian font-extrabold text-xs py-3 rounded-2xl shadow-glow-lime transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Kirim Inkuiri via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. TOAST NOTIFICATIONS CONTAINER -->
+    <div role="status" aria-live="polite" aria-atomic="false" id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script src="assets/js/app.js" defer></script>
+</body>
+</html>

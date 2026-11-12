@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor / tooling
+.qodo/
+.vscode/
+.idea/
+*.log
+*.tmp
+.dist/
+graphify-out/
+
+# Node (jika nanti ditambah tooling)
+node_modules/
+dist/

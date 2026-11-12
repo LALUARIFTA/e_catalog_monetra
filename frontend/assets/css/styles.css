@@ -1,0 +1,124 @@
+        /* Custom Custom Scrollbar for inner menus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, 0.12);
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(15, 23, 42, 0.25);
+        }
+
+        /* Glassmorphism & Radial Ambient Glow */
+        .ambient-glow {
+            background-image: 
+                radial-gradient(circle at 12% 8%, rgba(164, 249, 56, 0.22), transparent 38%),
+                radial-gradient(circle at 88% 92%, rgba(220, 252, 231, 0.35), transparent 45%);
+        }
+
+        /* Smooth View Switching Transition */
+        .tab-view-content {
+            animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.995);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Staggered Entrance Animation for Bento Cards */
+        .stagger-card {
+            opacity: 0;
+            animation: staggerSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes staggerSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Top Sliding Pill Background */
+        .nav-pill-active {
+            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Dark Card Metallic Gloss Effect */
+        .dark-card-gloss {
+            background: linear-gradient(135deg, #1A281E 0%, #111B14 60%, #090F0B 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .dark-card-gloss::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 70% 30%, rgba(163, 249, 56, 0.12), transparent 50%);
+            pointer-events: none;
+        }
+
+/* Preserve the Monetra palette and shell while making narrow screens usable. */
+:focus-visible {
+    outline: 3px solid #447A0B !important;
+    outline-offset: 3px;
+}
+[inert] { visibility: hidden; }
+#appShell[inert] { visibility: visible; }
+#mainScrollContainer { min-width: 0; }
+.text-lime-dark, .group:hover .group-hover\:text-lime-dark { color: #447A0B; }
+.mobile-navigation { display: none; }
+#toastContainer { max-width: calc(100vw - 3rem); }
+@media (max-width: 1100px) {
+    #mainHeader > nav { display: none; }
+    .mobile-navigation {
+        display: flex;
+        flex-shrink: 0;
+        gap: .25rem;
+        overflow-x: auto;
+        padding: .5rem .75rem;
+        border-bottom: 1px solid rgba(0, 0, 0, .04);
+    }
+    .mobile-navigation button {
+        flex: 0 0 auto;
+        padding: .75rem;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+    .mobile-navigation [aria-current="page"] { background: #162119; color: #A3F938; }
+}
+@media (max-width: 639px) {
+    #appShell { height: calc(100dvh - 16px); }
+    #mainHeader { padding: .75rem; height: auto; min-height: 5rem; flex-wrap: wrap; gap: .75rem; }
+    #mainHeader > div:last-child { gap: .375rem; }
+    #mainHeader > div:last-child > button:nth-of-type(n+3),
+    #mainHeader > div:last-child > div { display: none; }
+    #mainScrollContainer .text-3xl { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+    .stagger-card { opacity: 1; }
+}
