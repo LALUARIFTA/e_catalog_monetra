@@ -32,7 +32,7 @@
                 stock: 80,
                 sku: "APL-IP15-PM",
                 warranty: "1 Tahun iBox Official",
-                image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500&auto=format&fit=crop&q=80",
+                image: "https://images.unsplash.com/photo-1695639509828-d4260075e370?w=500&auto=format&fit=crop&q=80",
                 specs: {
                     processor: "A17 Pro Bionic Chip",
                     memory: "8GB RAM",

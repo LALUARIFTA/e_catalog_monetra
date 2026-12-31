@@ -4,7 +4,9 @@ Katalog elektronik untuk pengelolaan aset perangkat — laptop, gadget, dan audi
 
 ## Preview
 
-![Preview Monetra E-Catalog](docs/preview.png)
+**[Coba demo Monetra](https://laluarifta.github.io/e_catalog_monetra/)** — buka Katalog Produk untuk mencari dan membandingkan perangkat.
+
+[![Preview Monetra E-Catalog](docs/preview.png)](https://laluarifta.github.io/e_catalog_monetra/)
 
 ## Struktur
 
@@ -37,12 +39,11 @@ Tanpa build, tanpa dependensi.
 
 ## Publish ke GitHub Pages
 
-1. Push ke `main` di `https://github.com/LALUARIFTA/e_catalog_monetra.git`.
-2. Di repo, buka **Settings → Pages → Build and deployment**.
-3. Pilih **Source: GitHub Actions**.
+1. Buka **Settings → Pages → Build and deployment** di repositori kamu.
+2. Pilih **Source: GitHub Actions**.
+3. Push ke `main` atau jalankan **Deploy static site to GitHub Pages** dari tab **Actions**.
 
-Workflow `.github/workflows/deploy.yml` otomatis men-deploy isi `frontend/` ke
-`https://laluarifta.github.io/e_catalog_monetra/`.
+Workflow memublikasikan isi `frontend/`. Buka tautan di deployment `github-pages` untuk melihat hasilnya.
 
 ## Catatan
 
