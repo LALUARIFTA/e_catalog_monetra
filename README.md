@@ -1,6 +1,6 @@
 # Monetra E-Catalog
 
-Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA) · [Portofolio](https://porto.laluarif.site/)
 
 Katalog elektronik untuk pengelolaan aset perangkat — laptop, gadget, dan audio. Dashboard bento dengan pencarian, filter kategori, bandingkan produk, dan spesifikasi. Frontend statis, siap di-publish lewat GitHub Pages.
 
