@@ -28,16 +28,15 @@ Katalog elektronik untuk pengelolaan aset perangkat — laptop, gadget, dan audi
 
 ## Menjalankan Lokal
 
-Tanpa build, tanpa dependensi.
+Tidak perlu build atau instalasi npm. Untuk menjalankan demo dengan Python 3:
 
-1. Clone repo.
-2. Buka `frontend/index.html` di browser, atau serve statis:
+```sh
+git clone https://github.com/LALUARIFTA/e_catalog_monetra.git
+cd e_catalog_monetra
+python -m http.server 8000 --bind 127.0.0.1 --directory frontend
+```
 
-   ```sh
-   python -m http.server 8000 --directory frontend
-   ```
-
-   Lalu buka `http://localhost:8000`.
+Buka <http://127.0.0.1:8000/> dan pilih **Katalog Produk**. Cari `iPhone` untuk memeriksa hasil pencarian. Jika halaman hanya menampilkan daftar folder, pastikan server menyajikan `frontend/`, bukan direktori utama repo.
 
 ## Publish ke GitHub Pages
 
@@ -61,14 +60,6 @@ Data tambahan dan keranjang hanya tersimpan selama halaman terbuka; refresh meng
 - Jalankan isi `frontend/checks/regression.js` di console browser setelah halaman dimuat untuk memeriksa navigasi, dialog, dan escaping input.
 - Tailwind CDN cocok untuk preview template. Untuk produksi, kompilasi Tailwind menjadi CSS statis agar tidak bergantung pada compiler CDN.
 
-## Push pertama
+## Menerbitkan perubahan sendiri
 
-Jalankan dari folder proyek ini, bukan folder induknya:
-
-```sh
-git add .gitignore README.md frontend docs .github
-git commit -m "Prepare Monetra static website template"
-git push -u origin main
-```
-
-Jika repo tujuan sudah berisi commit, sinkronkan riwayatnya terlebih dahulu; jangan gunakan force push.
+Jika menggunakan **Fork**, klon fork tersebut sebagai pengganti URL repo asli di atas. Periksa `git remote -v` sebelum push dan pastikan `origin` menunjuk ke repo milikmu. Aktifkan workflow di tab **Actions** bila diminta. Perubahan pada katalog ada di `frontend/`; gambar `docs/preview.png` hanya digunakan oleh README.
